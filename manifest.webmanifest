@@ -1,0 +1,3 @@
+{"id":"./","name":"My 2027 planner","short_name":"2027","description":"A private 2027 planner for days, money, goals, habits, faith and dreams.","start_url":"./","scope":"./","display":"standalone","background_color":"#f9dbe1","theme_color":"#cae4f8","lang":"en","categories":["productivity","lifestyle"],
+"icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
+"shortcuts":[{"name":"Today","url":"./#today"},{"name":"Money","url":"./#money"},{"name":"My charms","url":"./#charms"}]}

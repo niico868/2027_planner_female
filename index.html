@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" data-sky="dawn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My 2027 planner</title>
+<meta name="description" content="A private 2027 planner for days, money, goals, habits, faith and dreams. It lives on your own device and works without internet.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';img-src 'self' data: blob:;style-src 'self' 'unsafe-inline';script-src 'self' 'unsafe-inline';connect-src 'self' data: blob:;object-src 'none';base-uri 'none';form-action 'none'">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#cae4f8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2027"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="app.css"><link rel="preload" as="font" type="font/woff2" href="fonts/caprasimo.woff2" crossorigin>
+</head><body>
+<div id="sky" aria-hidden="true"></div><canvas id="petals" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<div id="intro"></div>
+<header id="top"><div><button id="brand" data-a="go" data-i="home" aria-label="2027, go to Home">2027</button><span class="chip glass lite" id="days"></span><button class="chip glass lite" id="tchip" data-a="go" data-i="today" hidden aria-label="Focus timer running"><i class="dot" style="--c:var(--aqua)"></i><span id="tchipt"></span></button>
+<form id="quick" class="glass lite" data-s="quick"><input id="qi" aria-label="Type a plan, money or a win" placeholder="Try: hair Friday 3pm, or +85 necklace" autocomplete="off" maxlength="200"><button class="b p">Add</button><p id="qh" class="glass" hidden aria-live="polite"></p></form>
+<button class="b i glass" id="helpb" data-a="help" aria-label="Show me how this screen works" aria-expanded="false" style="font:400 20px/1 var(--disp)">?</button><button class="b i glass" id="sndb" data-a="sound"></button><button class="b i glass" data-a="gear" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4.500v5M6 14.500v5"/></svg></button></div></header>
+<main><p id="msg" role="status" class="card" style="margin-bottom:14px;font-weight:600">Opening your planner…</p><nav class="seg glass lite" id="tabs" aria-label="Pages in this section" style="margin-bottom:16px"></nav><section id="guide" class="card glass" aria-label="How this screen works" hidden></section><div id="main"></div></main>
+<nav id="dock" class="glass" aria-label="Sections"><i id="lens"></i></nav>
+<div id="live" aria-hidden="true"></div>
+<div id="toast" role="status"><span></span><button hidden>Undo</button></div>
+<input type="file" id="rfile" accept="application/json,.json" hidden>
+<dialog id="dlg" aria-labelledby="dt"><form id="df" method="dialog"><h2 id="dt"></h2><p id="dn" class="m" style="margin-top:6px"></p><div id="dfs"></div><div class="r sb" style="margin-top:20px"><button type="button" class="b t" id="ddel">Remove</button><span class="r" style="margin-left:auto"><button type="button" class="b" id="dx" onclick="id('dlg').close()">Cancel</button><button class="b p" id="dok">Save</button></span></div></form></dialog>
+<script type="module" src="three-bits.js"></script><script src="core.js"></script><script src="pages1.js"></script><script src="pages2.js"></script><script src="app.js"></script><script src="tour.js"></script></body></html>
