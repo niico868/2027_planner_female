@@ -166,7 +166,16 @@ dialog::backdrop{background:rgba(70,30,54,.34);-webkit-backdrop-filter:blur(8px)
 @media(max-width:560px){#helpb{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.gst svg *{animation-delay:-5s!important;animation-play-state:paused!important}}
 @media(display-mode:standalone){#top{padding-top:max(12px,env(safe-area-inset-top))}}
-@media(max-width:560px){.hb{display:grid!important;grid-template-columns:1fr 1fr}.hb .chipb{font-size:14px;text-align:left;line-height:1.15;justify-content:flex-start;padding:4px 8px 4px 4px;border-radius:18px}.we-n .b{padding-inline:14px}#gsteps .b{font-size:14px;padding:6px 12px}}
+@media(max-width:560px){.chips.hb{display:grid!important;grid-template-columns:1fr 1fr}.hb .chipb{font-size:14px;text-align:left;line-height:1.15;justify-content:flex-start;padding:4px 8px 4px 4px;border-radius:18px}.we-n .b{padding-inline:14px}#gsteps .b{font-size:14px;padding:6px 12px}}
 #gcnt{white-space:nowrap}
 /* sponsor line */
 .spon{text-align:right;font-weight:400;font-size:13px;letter-spacing:.02em;line-height:1.2;color:var(--soft);margin:-4px 0 -6px}.spon a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;margin:-14px 0}.spon a:hover{color:var(--ink)}
+/* clearer forms, easy editing, guide bubbles */
+.hint{display:block;font-weight:500;font-size:14px;line-height:1.35;color:var(--soft);margin-top:5px}
+.hd-b{border:0;background:none;padding:4px 0;min-height:44px;width:100%;text-align:left}#gne{width:auto}.hd-b>svg.ic,.pen svg.ic{width:16px;height:16px;color:var(--soft)}.pen{display:inline-block;vertical-align:-2px;margin-left:4px}#sunl .b{padding:0 4px;font-size:14px}
+.coach{position:fixed;z-index:80;width:min(330px,calc(100vw - 24px));padding:16px;border-radius:20px;background:#fff;color:#4b2438;box-shadow:0 20px 50px -12px #30102899;display:grid;gap:12px;font-size:15px;animation:rise .75s var(--ease) both}.coach .b{color:#4b2438;background:#fbe9ef}.coach .b.p{color:#fff;background:#bf3069}
+/* speed: loops rest off screen; cards are tinted, not blurred, because the painted sky behind them is already soft */
+.rest,.rest *,.rest *::before{animation-play-state:paused!important}
+.card{-webkit-backdrop-filter:none;backdrop-filter:none}:root{--g1:rgba(255,255,255,.76);--g2:rgba(255,255,255,.58)}[data-sky=night]{--g1:rgba(56,45,100,.9);--g2:rgba(44,35,84,.82)}
+[data-lite]{--g1:rgba(255,255,255,.88);--g2:rgba(255,255,255,.78)}[data-lite][data-sky=night]{--g1:rgba(56,45,100,.96);--g2:rgba(44,35,84,.94)}
+[data-lite] *,[data-lite] *::before,[data-lite] *::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
