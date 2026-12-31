@@ -34,10 +34,18 @@ const COL=['#e8618f','#efb63a','#4fb5b0','#8d8fe6','#f0906f','#7fb795','#d77fc4'
 // ---- items
 let items={},ready=false,db=null,seq=0,chain=Promise.resolve(),batch=null;
 const set=()=>items.settings||{k:'set'},of=(k,f)=>Object.entries(items).filter(([,v])=>v&&v.k===k&&(!f||f(v))).map(([i,v])=>({...v,id:i})).sort((a,b)=>(a.at||0)-(b.at||0));
-const cur=()=>set().cur||'$',money=(n,d)=>{const x=d===0?Math.round(n):r2(n),k=Math.abs(x)%1>.004?2:0;return(x<0?'-':'')+cur()+Math.abs(x).toLocaleString('en',{minimumFractionDigits:k,maximumFractionDigits:k})},nf=n=>(Math.abs(n)<1000?Math.round(n*10)/10:Math.round(n)).toLocaleString('en');
+const cur=()=>String(set().cur||'$').replace(/[<>&"']/g,''),money=(n,d)=>{const x=d===0?Math.round(n):r2(n),k=Math.abs(x)%1>.004?2:0;return(x<0?'-':'')+cur()+Math.abs(x).toLocaleString('en',{minimumFractionDigits:k,maximumFractionDigits:k})},nf=n=>(Math.abs(n)<1000?Math.round(n*10)/10:Math.round(n)).toLocaleString('en');
 // Everything lives in this browser's own database on this device. Nothing is ever sent anywhere.
 const idb=()=>new Promise((r,j)=>{const q=indexedDB.open('planner-2027',1);q.onupgradeneeded=()=>q.result.createObjectStore('items');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error);q.onblocked=()=>j(0)});
 const tx=f=>new Promise((r,j)=>{const t=db.transaction('items','readwrite');f(t.objectStore('items'));t.oncomplete=()=>{tabs27?.postMessage(1);r()};t.onerror=t.onabort=()=>j(t.error)});
+// A second, separate database holds one safety copy, made before anything that replaces or converts what's saved.
+const SCHEMA=1,sdb=()=>new Promise((r,j)=>{const q=indexedDB.open('planner-2027-safety',1);q.onupgradeneeded=()=>q.result.createObjectStore('copy');q.onsuccess=()=>r(q.result);q.onerror=q.onblocked=()=>j(q.error)});
+const safety=async(mode,v)=>{const d=await sdb();try{return await new Promise((r,j)=>{const t=d.transaction('copy',mode==='get'?'readonly':'readwrite'),s=t.objectStore('copy'),q=mode==='get'?s.get('last'):mode==='put'?s.put(JSON.parse(JSON.stringify(v)),'last'):s.clear();t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>j(t.error)})}finally{d.close()}};
+const hasOwnData=o=>Object.values(o).some(v=>v.k!=='guide'&&v.k!=='set');
+const keepSafe=why=>hasOwnData(items)?safety('put',{when:new Date().toISOString(),why,schema:set().v||1,items}):Promise.resolve();
+// When a later version stores things differently, add its step here: UPGRADE[2]=o=>{...}. The safety copy is made first, and if a step fails nothing is changed.
+const UPGRADE={};
+async function upgrade(){const from=set().v||1;if(from>=SCHEMA)return;await keepSafe('before an update');const n=JSON.parse(JSON.stringify(items));for(let v=from+1;v<=SCHEMA;v++)UPGRADE[v]?.(n);n.settings={k:'set',...n.settings,v:SCHEMA};await all(n);items=n}
 const tabs27='BroadcastChannel'in window?new BroadcastChannel('planner-2027'):null;
 const load=()=>new Promise((r,j)=>{const o={},q=db.transaction('items').objectStore('items').openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r(o);o[c.key]=c.value;c.continue()};q.onerror=()=>j(q.error)});
 const all=n=>db?tx(s=>{s.clear();for(const[i,v]of Object.entries(n))s.put(JSON.parse(JSON.stringify(v)),i)}):Promise.resolve();
@@ -112,7 +120,7 @@ function toggleHit(h,d,el){const i='hit-'+h+'-'+d,on=!items[i];put(i,on?{k:'hit'
 const SPONSOR={name:'Calyx Custom Jewelry',url:'https://www.etsy.com/shop/CalyxCustomJewelry?etsrc=sdt',insta:'https://www.instagram.com/calyxcustomjewelry'};
 const sponsorLine=()=>`<div class="spon"><a href="${esc(SPONSOR.url)}" target="_blank" rel="noopener sponsored">Sponsored by ${esc(SPONSOR.name)}</a><a class="spl" href="${esc(SPONSOR.insta)}" target="_blank" rel="noopener sponsored" aria-label="Calyx on Instagram" title="Calyx on Instagram"><img src="calyx-logo.webp" width="74" height="24" alt=""></a></div>`;
 const CHARMS={starfish:'Pearl starfish',seahorse:'Seahorse',fishbone:'Fishbone',pearlcross:'Pearl cross',turtle:'Turtle',blossom:'Pink blossom',cherries:'Cherries',snowberry:'Crystal strawberry',strawberry:'Red strawberry',crab:'Turquoise crab',sun:'Moonstone sun',butterfly:'Crystal butterfly',ladybug:'Ladybug',donut:'Pink donut',watermelon:'Watermelon','sea-heart':'Turquoise heart',monstera:'Monstera leaf','evil-eye':'Evil eye','polka-star':'Polka star',chili:'Red chili',lips:'Ruby lips'};
-const charmOf=h=>CHARMS[h.charm]?h.charm:Object.keys(CHARMS)[1+habits().findIndex(x=>x.id===h.id)%20]||'seahorse',cimg=(n,s=44)=>`<img src="charms/${n}.webp" width="${s}" height="${s}" alt="" draggable="false">`;
+const charmOf=h=>Object.hasOwn(CHARMS,h.charm)?h.charm:Object.keys(CHARMS)[1+habits().findIndex(x=>x.id===h.id)%20]||'seahorse',cimg=(n,s=44)=>`<img src="charms/${n}.webp" width="${s}" height="${s}" alt="" draggable="false">`;
 // ---- type it, and it files itself
 const WD=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],MO=['january','february','march','april','may','june','july','august','september','october','november','december'];
 function parse(s){let t=s.trim(),m;if(!t)return null;
