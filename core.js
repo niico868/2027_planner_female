@@ -2,10 +2,13 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],id=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),num=x=>{const n=parseFloat(String(x).replace(/,/g,''));return isFinite(n)?Math.max(0,n):0},r2=x=>Math.round(x*100)/100,sum=(l,f)=>l.reduce((a,x)=>a+f(x),0);
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-// Slower computers get solid cards instead of live blur. Every movement stays. Settings can override the choice.
-const fxGet=()=>{try{return localStorage.getItem('fx27')||'auto'}catch{return'auto'}};let LITE=false;
-function fxSet(v){if(v)try{localStorage.setItem('fx27',v)}catch{}const f=fxGet();LITE=f==='smooth'||f==='auto'&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4);document.documentElement.toggleAttribute('data-lite',LITE)}fxSet();
+// Four looks: full glass, solid cards, still pictures, or automatic. Automatic starts from the computer's size, then steps down if the screen is measurably struggling.
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{}return null},fxGet=()=>ls('fx27')||'auto';
+const fxLevel=()=>{const f=fxGet();return f!=='auto'?f:ls('fxauto')||((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4?'smooth':'full')};
+let LITE=false;const STILL=fxLevel()==='still',RM=STILL||matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fxSet(v){if(v)ls('fx27',v);const l=fxLevel();LITE=l!=='full';document.documentElement.toggleAttribute('data-lite',LITE);document.documentElement.toggleAttribute('data-still',STILL)}fxSet();
+// 3D is the heaviest part, so slow mode never loads it and shows pictures instead
+if(STILL)window.noGL=1;else{const s=document.createElement('script');s.type='module';s.src='three-bits.js';document.head.append(s)}
 // dates (always local)
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c||1)},add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
@@ -106,8 +109,8 @@ const strengths={};function strength(h){const f=of('hit',x=>x.h===h.id).map(x=>x
 function streak(h,from=today()){if(!h)return 0;let d=from,n=0;if(!hit(h,d))d=add(d,-1);while(hit(h,d)){n++;d=add(d,-1)}return n}
 function toggleHit(h,d,el){const i='hit-'+h+'-'+d,on=!items[i];put(i,on?{k:'hit',h,date:d,at:Date.now()}:null);const n=habits().findIndex(x=>x.id===h);if(on){if(sndOn)chime(n);const all=habits().every(x=>hit(x.id,d));if(all&&habits().length>1){snd('win');toast('Everything in one day. The pearl starfish is yours.')}}else snd('back');return on}
 // The necklace sponsor. Paste the shop address between the quotes in `url` and the line becomes a link.
-const SPONSOR={name:'Calyx Creations',url:''};
-const sponsorLine=()=>{const t=`Sponsored by ${esc(SPONSOR.name)}`;return`<p class="spon">${SPONSOR.url?`<a href="${esc(SPONSOR.url)}" target="_blank" rel="noopener sponsored">${t}</a>`:t}</p>`};
+const SPONSOR={name:'Calyx Creations',url:'https://www.etsy.com/shop/CalyxCustomJewelry?etsrc=sdt',insta:'https://www.instagram.com/calyxcustomjewelry'};
+const sponsorLine=()=>`<div class="spon"><a href="${esc(SPONSOR.url)}" target="_blank" rel="noopener sponsored">Sponsored by ${esc(SPONSOR.name)}</a><a class="spl" href="${esc(SPONSOR.insta)}" target="_blank" rel="noopener sponsored" aria-label="Calyx on Instagram" title="Calyx on Instagram"><img src="calyx-logo.webp" width="74" height="24" alt=""></a></div>`;
 const CHARMS={starfish:'Pearl starfish',seahorse:'Seahorse',fishbone:'Fishbone',pearlcross:'Pearl cross',turtle:'Turtle',blossom:'Pink blossom',cherries:'Cherries',snowberry:'Crystal strawberry',strawberry:'Red strawberry',crab:'Turquoise crab',sun:'Moonstone sun',butterfly:'Crystal butterfly',ladybug:'Ladybug',donut:'Pink donut',watermelon:'Watermelon','sea-heart':'Turquoise heart',monstera:'Monstera leaf','evil-eye':'Evil eye','polka-star':'Polka star',chili:'Red chili',lips:'Ruby lips'};
 const charmOf=h=>CHARMS[h.charm]?h.charm:Object.keys(CHARMS)[1+habits().findIndex(x=>x.id===h.id)%20]||'seahorse',cimg=(n,s=44)=>`<img src="charms/${n}.webp" width="${s}" height="${s}" alt="" draggable="false">`;
 // ---- type it, and it files itself
