@@ -88,6 +88,9 @@ const habits=()=>of('habit'),hit=(h,d)=>!!items['hit-'+h+'-'+d],mainHabit=()=>it
 const strengths={};function strength(h){const f=of('hit',x=>x.h===h.id).map(x=>x.date).sort()[0];if(!f)return 0;let s=0;const S=new Set(of('hit',x=>x.h===h.id).map(x=>x.date)),t=today();for(let d=f;d<=t;d=add(d,1)){if(S.has(d))s+=(100-s)*.08;else if(d!==t)s*=.95}return Math.round(s)}
 function streak(h,from=today()){if(!h)return 0;let d=from,n=0;if(!hit(h,d))d=add(d,-1);while(hit(h,d)){n++;d=add(d,-1)}return n}
 function toggleHit(h,d,el){const i='hit-'+h+'-'+d,on=!items[i];put(i,on?{k:'hit',h,date:d,at:Date.now()}:null);const n=habits().findIndex(x=>x.id===h);if(on){if(sndOn)chime(n);const all=habits().every(x=>hit(x.id,d));if(all&&habits().length>1){snd('win');toast('Everything in one day. The pearl starfish is yours.')}}else snd('back');return on}
+// The necklace sponsor. Paste the shop address between the quotes in `url` and the line becomes a link.
+const SPONSOR={name:'Calyx Creations',url:''};
+const sponsorLine=()=>{const t=`Sponsored by ${esc(SPONSOR.name)}`;return`<p class="spon">${SPONSOR.url?`<a href="${esc(SPONSOR.url)}" target="_blank" rel="noopener sponsored">${t}</a>`:t}</p>`};
 const CHARMS={starfish:'Pearl starfish',seahorse:'Seahorse',fishbone:'Fishbone',pearlcross:'Pearl cross',turtle:'Turtle',blossom:'Pink blossom',cherries:'Cherries',snowberry:'Crystal strawberry',strawberry:'Red strawberry',crab:'Turquoise crab',sun:'Moonstone sun',butterfly:'Crystal butterfly',ladybug:'Ladybug',donut:'Pink donut',watermelon:'Watermelon','sea-heart':'Turquoise heart',monstera:'Monstera leaf','evil-eye':'Evil eye','polka-star':'Polka star',chili:'Red chili',lips:'Ruby lips'};
 const charmOf=h=>CHARMS[h.charm]?h.charm:Object.keys(CHARMS)[1+habits().findIndex(x=>x.id===h.id)%20]||'seahorse',cimg=(n,s=44)=>`<img src="charms/${n}.webp" width="${s}" height="${s}" alt="" draggable="false">`;
 // ---- type it, and it files itself

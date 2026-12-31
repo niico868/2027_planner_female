@@ -168,3 +168,5 @@ dialog::backdrop{background:rgba(70,30,54,.34);-webkit-backdrop-filter:blur(8px)
 @media(display-mode:standalone){#top{padding-top:max(12px,env(safe-area-inset-top))}}
 @media(max-width:560px){.hb{display:grid!important;grid-template-columns:1fr 1fr}.hb .chipb{font-size:14px;text-align:left;line-height:1.15;justify-content:flex-start;padding:4px 8px 4px 4px;border-radius:18px}.we-n .b{padding-inline:14px}#gsteps .b{font-size:14px;padding:6px 12px}}
 #gcnt{white-space:nowrap}
+/* sponsor line */
+.spon{text-align:right;font-weight:400;font-size:13px;letter-spacing:.02em;line-height:1.2;color:var(--soft);margin:-4px 0 -6px}.spon a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;margin:-14px 0}.spon a:hover{color:var(--ink)}
